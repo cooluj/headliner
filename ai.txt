@@ -1,0 +1,18 @@
+AI Use Acknowledgment — Headliner (HCDE 438 Final Project)
+Ujjawal Agrawal
+
+AI tools were used in the making of this project, in line with the course's
+AI-use policy:
+
+- AI assistance (Muse) was used to help scaffold the Week 1 build of
+  Headliner — generating the initial React component structure, mock data,
+  service-layer stubs, and styling — from my approved FP1 proposal.
+- AI tools were also used earlier to help brainstorm and draft the FP1
+  proposal and its mockup screens.
+- The project concept, feature set, data model, and technology choices are
+  my own, as described in FP1. I reviewed the generated code, and I am
+  responsible for understanding and being able to explain everything in
+  this repository.
+- Real API integration (Spotify Web API, Ticketmaster Discovery API) and
+  Firebase/Firestore storage are implemented by me in the following weeks;
+  where AI assistance is used there, it will be acknowledged the same way.
