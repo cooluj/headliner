@@ -35,8 +35,10 @@ npm run preview
   → `src/services/spotify.js`
 - **Ticketmaster Discovery API** — concert search by artist + city
   → `src/services/ticketmaster.js`
-- **Firebase (Auth + Firestore)** — followed artists, saved shows, and
-  logged/attended shows per user → `src/services/firebase.js`
+- **Firebase / Cloud Firestore** — followed artists, saved shows, and
+  logged/attended shows, stored in one document (`users/demo-user`) in the
+  `headliner-ujjawal` project → `src/services/firebase.js`
+  (config in `src/firebaseConfig.js`)
 - **date-fns** — date formatting
 
 Components only ever talk to the service layer, never to data sources
@@ -53,16 +55,19 @@ directly — so the mock data can be swapped for live APIs service by service.
   "log attended" flow with a 1–5 star rating and a short note
 - Artist pages with follow/unfollow and their upcoming shows
 - History view: logged/attended shows with ratings and notes
-- Saved shows, logged shows, and follow edits persist across reloads
-  (localStorage)
+- Saved shows, logged shows, and follow edits persist in **Cloud
+  Firestore** (project `headliner-ujjawal`, Firestore (default) database in
+  test mode) — everything lives in a single document, `users/demo-user`,
+  with `savedIds`, `logged`, and `followedIds` fields, so the same data
+  shows up on any device. No user auth yet (Auth is a later assignment);
+  if Firestore is unreachable, the service falls back to localStorage so
+  the app never breaks
 
 **Stubbed (data flow documented in each service file):**
 - `spotify.js` returns mock artist/release data — real OAuth sign-in and
   artist import land in Week 3
 - `ticketmaster.js` returns mock Seattle listings — real Discovery API
   queries land in Week 2
-- `firebase.js` is backed by localStorage — Firestore (per-user, synced)
-  replaces it in Week 3
 
-**Next:** Ticketmaster integration (Week 2) → Spotify sign-in + Firestore
-(Week 3) → feed assembly, polish, deployment (Week 4).
+**Next:** Ticketmaster integration (Week 2) → Spotify sign-in + Firebase
+Auth (Week 3) → feed assembly, polish, deployment (Week 4).

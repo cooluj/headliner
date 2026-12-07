@@ -13,8 +13,8 @@ import * as firebase from './services/firebase.js';
 // All data flows through the service layer:
 //   spotify.js     -> artists, follows, new releases
 //   ticketmaster.js-> concert listings
-//   firebase.js    -> saved shows, logged shows, follow edits (localStorage
-//                     now, Firestore in Week 3)
+//   firebase.js    -> saved shows, logged shows, follow edits (Firestore,
+//                     users/demo-user; localStorage fallback)
 export default function App() {
   const [artists, setArtists] = useState([]);
   const [followedIds, setFollowedIds] = useState([]);
@@ -162,8 +162,8 @@ export default function App() {
       )}
 
       <footer className="footer">
-        Headliner · HCDE 438 Final Project · Week 1 build — mock data via service stubs;
-        Spotify, Ticketmaster, and Firebase integration next.
+        Headliner · HCDE 438 Final Project · Midpoint build — mock concert data via the
+        service layer; saved shows, history, and follows stored in Cloud Firestore.
       </footer>
     </div>
   );
