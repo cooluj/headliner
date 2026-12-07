@@ -2,7 +2,9 @@ import ArtistRow from './ArtistRow.jsx';
 import ConcertCard from './ConcertCard.jsx';
 
 // Home feed: the personalized view — followed artists, their upcoming
-// concerts near Seattle, and new releases from those same artists.
+// concerts near Seattle, and new releases. When Spotify is connected the
+// artists and releases are the user's real Spotify data; the concert
+// listings are demo data until the Ticketmaster integration lands.
 export default function Feed({
   artists,
   followedIds,
@@ -10,6 +12,7 @@ export default function Feed({
   releases,
   savedIds,
   artistById,
+  spotifyConnected,
   onToggleFollow,
   onToggleSave,
   onOpenConcert,
@@ -28,6 +31,7 @@ export default function Feed({
       <ArtistRow
         artists={artists}
         followedIds={followedIds}
+        spotifyConnected={spotifyConnected}
         onToggleFollow={onToggleFollow}
         onOpenArtist={onOpenArtist}
       />
@@ -58,35 +62,67 @@ export default function Feed({
       <section>
         <div className="section-head">
           <h2>New releases</h2>
-          <span className="section-sub">Fresh music from artists you follow</span>
+          <span className="section-sub">
+            {spotifyConnected ? 'Fresh music, straight from Spotify' : 'Fresh music from artists you follow'}
+          </span>
         </div>
-        <div className="release-list">
-          {releases.map((release) => {
-            const artist = artistById(release.artistId);
-            return (
-              <button
+        {releases.length === 0 ? (
+          <p className="empty">No new releases right now — check back soon.</p>
+        ) : (
+          <div className="release-list">
+            {releases.map((release) => (
+              <ReleaseRow
                 key={release.id}
-                className="release-row"
-                onClick={() => onOpenArtist(artist.id)}
-              >
-                <span
-                  className="release-art"
-                  style={{ background: `linear-gradient(135deg, ${artist.color}, #14141c)` }}
-                >
-                  {artist.name.split(' ').slice(0, 2).map((w) => w[0]).join('')}
-                </span>
-                <span className="release-text">
-                  <span className="release-title">{release.title}</span>
-                  <span className="release-meta">
-                    {artist.name} · {release.type} · {release.note}
-                  </span>
-                </span>
-                <span className="release-date">{release.date}</span>
-              </button>
-            );
-          })}
-        </div>
+                release={release}
+                artist={artistById(release.artistId)}
+                knownArtist={artists.some((a) => a.id === release.artistId)}
+                onOpenArtist={onOpenArtist}
+              />
+            ))}
+          </div>
+        )}
       </section>
     </main>
+  );
+}
+
+// One new-release row. Real Spotify releases carry cover art and an artist
+// name directly; mock releases resolve their artist through artistById.
+// Rows only link to an artist page when that artist is in the app's list.
+function ReleaseRow({ release, artist, knownArtist, onOpenArtist }) {
+  const artistName = release.artistName || artist.name;
+  const content = (
+    <>
+      <span
+        className="release-art"
+        style={
+          release.image
+            ? undefined
+            : { background: `linear-gradient(135deg, ${artist.color}, #14141c)` }
+        }
+      >
+        {release.image ? (
+          <img src={release.image} alt="" />
+        ) : (
+          artistName.split(' ').filter(Boolean).slice(0, 2).map((w) => w[0]).join('')
+        )}
+      </span>
+      <span className="release-text">
+        <span className="release-title">{release.title}</span>
+        <span className="release-meta">
+          {artistName} · {release.type} · {release.note}
+        </span>
+      </span>
+      <span className="release-date">{release.date}</span>
+    </>
+  );
+
+  if (!knownArtist) {
+    return <div className="release-row release-row-static">{content}</div>;
+  }
+  return (
+    <button className="release-row" onClick={() => onOpenArtist(artist.id)}>
+      {content}
+    </button>
   );
 }

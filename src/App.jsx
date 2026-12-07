@@ -6,13 +6,16 @@ import History from './components/History.jsx';
 import ConcertDetail from './components/ConcertDetail.jsx';
 import ArtistPage from './components/ArtistPage.jsx';
 import * as spotify from './services/spotify.js';
+import * as spotifyAuth from './services/spotifyAuth.js';
 import * as ticketmaster from './services/ticketmaster.js';
 import * as firebase from './services/firebase.js';
 
-// Headliner — Week 1 build.
+// Headliner — midpoint build.
 // All data flows through the service layer:
-//   spotify.js     -> artists, follows, new releases
-//   ticketmaster.js-> concert listings
+//   spotifyAuth.js -> Spotify sign-in (Authorization Code + PKCE)
+//   spotify.js     -> artists, follows, new releases (real Spotify API when
+//                     connected, mock data otherwise)
+//   ticketmaster.js-> concert listings (mock data — real API is a later step)
 //   firebase.js    -> saved shows, logged shows, follow edits (Firestore,
 //                     users/demo-user; localStorage fallback)
 export default function App() {
@@ -25,16 +28,27 @@ export default function App() {
   const [loggedShows, setLoggedShows] = useState([]);
   const [view, setView] = useState({ name: 'feed' });
   const [loading, setLoading] = useState(true);
+  const [spotifyConnected, setSpotifyConnected] = useState(false);
 
+  // Id lookup covers the display artists first, then the mock catalog, so
+  // mock concert listings still resolve to artist names/colors while the
+  // user is connected to Spotify (when the display list is Spotify-only).
   const artistById = useMemo(() => {
-    const map = new Map(artists.map((a) => [a.id, a]));
+    const map = new Map();
+    for (const a of spotify.getMockArtistCatalog()) map.set(a.id, a);
+    for (const a of artists) map.set(a.id, a);
     return (id) => map.get(id) || { name: 'Unknown artist', genre: '', color: '#444', monthlyListeners: '' };
   }, [artists]);
 
-  // Initial load: artists + follows from Spotify, user data from Firebase,
-  // the full Seattle calendar from Ticketmaster.
+  // Initial load: finish any Spotify sign-in redirect first, then artists +
+  // follows from Spotify, user data from Firebase, the full Seattle
+  // calendar from Ticketmaster.
   useEffect(() => {
     (async () => {
+      await spotifyAuth.handleSpotifyCallback();
+      const connected = spotifyAuth.isConnected();
+      setSpotifyConnected(connected);
+
       const [artistList, spotifyFollows, saved, logged, concerts] = await Promise.all([
         spotify.getArtists(),
         spotify.getFollowedArtistIds(),
@@ -42,7 +56,12 @@ export default function App() {
         firebase.getLoggedShows(),
         ticketmaster.getAllConcerts('Seattle'),
       ]);
-      const follows = await firebase.getFollowedArtistIds(spotifyFollows);
+      // While connected, Spotify's followed list is the source of truth and
+      // the Firestore follow list is left untouched. Otherwise the follows
+      // live in Firestore (seeded from the Spotify/mock import).
+      const follows = connected
+        ? spotifyFollows
+        : await firebase.getFollowedArtistIds(spotifyFollows);
       setArtists(artistList);
       setFollowedIds(follows);
       setSavedIds(saved);
@@ -70,7 +89,22 @@ export default function App() {
       ? followedIds.filter((id) => id !== artistId)
       : [...followedIds, artistId];
     setFollowedIds(next);
-    await firebase.setFollowedArtistIds(next);
+    // While connected, Spotify's own followed list is the source of truth,
+    // so in-app toggles only adjust this session's feed and are not written
+    // to Firestore (the Firestore list belongs to the not-connected state).
+    if (!spotifyConnected) {
+      await firebase.setFollowedArtistIds(next);
+    }
+  };
+
+  const connectSpotify = () => {
+    spotifyAuth.loginWithSpotify();
+  };
+
+  const disconnectSpotify = () => {
+    spotifyAuth.logoutSpotify();
+    // Reload so every view re-loads in the not-connected (mock data) state.
+    window.location.reload();
   };
 
   const toggleSave = async (concertId) => {
@@ -103,7 +137,14 @@ export default function App() {
 
   return (
     <div className="app">
-      <NavBar view={view.name} onNavigate={navigate} savedCount={savedIds.length} />
+      <NavBar
+        view={view.name}
+        onNavigate={navigate}
+        savedCount={savedIds.length}
+        spotifyConnected={spotifyConnected}
+        onConnectSpotify={connectSpotify}
+        onDisconnectSpotify={disconnectSpotify}
+      />
 
       {view.name === 'feed' && (
         <Feed
@@ -113,6 +154,7 @@ export default function App() {
           releases={releases}
           savedIds={savedIds}
           artistById={artistById}
+          spotifyConnected={spotifyConnected}
           onToggleFollow={toggleFollow}
           onToggleSave={toggleSave}
           onOpenConcert={openConcert}
@@ -162,8 +204,10 @@ export default function App() {
       )}
 
       <footer className="footer">
-        Headliner · HCDE 438 Final Project · Midpoint build — mock concert data via the
-        service layer; saved shows, history, and follows stored in Cloud Firestore.
+        Headliner · HCDE 438 Final Project · Midpoint build —{' '}
+        {spotifyConnected
+          ? 'artists, follows, and new releases live from your Spotify; concert listings are demo data; saved shows and history stored in Cloud Firestore.'
+          : 'demo artist and release data (connect Spotify for your real library); concert listings are demo data; saved shows, history, and follows stored in Cloud Firestore.'}
       </footer>
     </div>
   );

@@ -1,4 +1,11 @@
-export default function NavBar({ view, onNavigate, savedCount }) {
+export default function NavBar({
+  view,
+  onNavigate,
+  savedCount,
+  spotifyConnected,
+  onConnectSpotify,
+  onDisconnectSpotify,
+}) {
   return (
     <header className="navbar">
       <button className="logo" onClick={() => onNavigate({ name: 'feed' })}>
@@ -30,8 +37,24 @@ export default function NavBar({ view, onNavigate, savedCount }) {
         </button>
       </nav>
 
-      <div className="nav-saved" title="Shows you've saved">
-        ★ {savedCount} saved
+      <div className="nav-actions">
+        {spotifyConnected ? (
+          <span className="spotify-status">
+            <span className="spotify-dot" aria-hidden="true" />
+            <span className="spotify-status-label">Connected to Spotify</span>
+            <button className="btn btn-mini btn-ghost" onClick={onDisconnectSpotify}>
+              Disconnect
+            </button>
+          </span>
+        ) : (
+          <button className="btn btn-spotify" onClick={onConnectSpotify}>
+            Connect Spotify
+          </button>
+        )}
+
+        <div className="nav-saved" title="Shows you've saved">
+          ★ {savedCount} saved
+        </div>
       </div>
     </header>
   );

@@ -9,10 +9,19 @@ AI-use policy:
   service-layer stubs, and styling — from my approved FP1 proposal.
 - AI tools were also used earlier to help brainstorm and draft the FP1
   proposal and its mockup screens.
+- AI assistance (Muse) was also used for the Spotify Web API
+  integration: the Authorization Code + PKCE sign-in flow (client-only,
+  no client secret), token storage and refresh, and the followed-artists,
+  top-artists, and new-releases API calls in src/services/spotifyAuth.js
+  and src/services/spotify.js (scopes: user-follow-read, user-top-read),
+  including the fallback to demo data when Spotify is not connected. The
+  Spotify Developer app, its Client ID configuration, and the redirect
+  URI registration are my own setup.
 - The project concept, feature set, data model, and technology choices are
   my own, as described in FP1. I reviewed the generated code, and I am
   responsible for understanding and being able to explain everything in
   this repository.
-- Real API integration (Spotify Web API, Ticketmaster Discovery API) and
-  Firebase/Firestore storage are implemented by me in the following weeks;
-  where AI assistance is used there, it will be acknowledged the same way.
+- The remaining real API integration (Ticketmaster Discovery API) is
+  implemented by me in the following weeks; where AI assistance is used
+  there, it will be acknowledged the same way. Firebase/Firestore storage
+  is already live (see README).

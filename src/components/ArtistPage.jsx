@@ -18,12 +18,28 @@ export default function ArtistPage({
       <button className="btn btn-ghost back-btn" onClick={onBack}>← Back</button>
 
       <section className="detail-hero" style={{ background: `linear-gradient(135deg, ${artist.color}, #101018)` }}>
-        <span className="detail-initials">
-          {artist.name.split(' ').filter(Boolean).slice(0, 2).map((w) => w[0]).join('')}
-        </span>
+        {artist.image ? (
+          <img className="detail-artist-img" src={artist.image} alt={artist.name} />
+        ) : (
+          <span className="detail-initials">
+            {artist.name.split(' ').filter(Boolean).slice(0, 2).map((w) => w[0]).join('')}
+          </span>
+        )}
         <div>
           <h1>{artist.name}</h1>
-          <p className="detail-sub">{artist.genre} · {artist.monthlyListeners} monthly listeners on Spotify</p>
+          <p className="detail-sub">
+            {artist.genre}
+            {artist.monthlyListeners
+              ? ` · ${artist.monthlyListeners} ${artist.listenersLabel || 'monthly listeners'} on Spotify`
+              : ''}
+          </p>
+          {artist.spotifyUrl && (
+            <p className="detail-sub">
+              <a className="detail-spotify-link" href={artist.spotifyUrl} target="_blank" rel="noreferrer">
+                Open in Spotify ↗
+              </a>
+            </p>
+          )}
         </div>
         <button
           className={isFollowing ? 'btn btn-following detail-follow' : 'btn btn-follow detail-follow'}
