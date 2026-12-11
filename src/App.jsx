@@ -5,6 +5,7 @@ import Discover from './components/Discover.jsx';
 import History from './components/History.jsx';
 import ConcertDetail from './components/ConcertDetail.jsx';
 import ArtistPage from './components/ArtistPage.jsx';
+import A7Export from './components/A7Export.jsx';
 import * as spotify from './services/spotify.js';
 import * as spotifyAuth from './services/spotifyAuth.js';
 import * as ticketmaster from './services/ticketmaster.js';
@@ -19,6 +20,9 @@ import * as firebase from './services/firebase.js';
 //   firebase.js    -> saved shows, logged shows, follow edits (Firestore,
 //                     users/demo-user; localStorage fallback)
 export default function App() {
+  if (new URLSearchParams(window.location.search).has('a7export')) {
+    return <A7Export />;
+  }
   const [artists, setArtists] = useState([]);
   const [followedIds, setFollowedIds] = useState([]);
   const [allConcerts, setAllConcerts] = useState([]);
