@@ -1,1 +1,8 @@
 AI Use — Headliner
+Ujjawal Agrawal
+
+The base of this project was done without AI. The idea, the design, the pages, and the main features are mine. That includes the feed, Discover, artist pages, saving shows, and logging shows I went to.
+
+I used AI help for the parts that went above and beyond what we covered in class. Those parts are signing in with Spotify and pulling in my followed and top artists, pulling real Seattle concert listings from SeatGeek and matching them to my artists, and storing saved and logged shows in Firestore so they stay after a reload.
+
+I tested the app, checked the live site, and fixed what did not work. I can explain how each part works.
