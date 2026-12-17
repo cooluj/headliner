@@ -1,10 +1,9 @@
 import { format } from 'date-fns';
-import { findConcertById } from '../services/seatgeek.js';
 
 // History page. Shows I logged, with ratings and notes.
-export default function History({ loggedShows, artistById, onOpenConcert }) {
+export default function History({ loggedShows, concertsById, artistById, onOpenConcert }) {
   const entries = loggedShows
-    .map((log) => ({ log, concert: findConcertById(log.concertId) }))
+    .map((log) => ({ log, concert: concertsById.get(log.concertId) }))
     .filter((e) => e.concert)
     .sort((a, b) => b.concert.date.localeCompare(a.concert.date));
 
@@ -30,7 +29,8 @@ export default function History({ loggedShows, artistById, onOpenConcert }) {
       ) : (
         <div className="history-list">
           {entries.map(({ log, concert }) => {
-            const artist = artistById(concert.artistId);
+            const artist = artistById(concert.artistId, concert.artistName);
+            const name = concert.artistName || artist.name;
             const date = new Date(`${concert.date}T12:00:00`);
             return (
               <article key={log.concertId} className="history-row">
@@ -39,10 +39,10 @@ export default function History({ loggedShows, artistById, onOpenConcert }) {
                   style={{ background: `linear-gradient(135deg, ${artist.color}, #14141c)` }}
                   onClick={() => onOpenConcert(concert.id)}
                 >
-                  {artist.name.split(' ').filter(Boolean).slice(0, 2).map((w) => w[0]).join('')}
+                  {name.split(' ').filter(Boolean).slice(0, 2).map((w) => w[0]).join('')}
                 </button>
                 <div className="history-text">
-                  <h3>{artist.name}</h3>
+                  <h3>{name}</h3>
                   <p className="card-meta">
                     {format(date, 'EEE, MMM d, yyyy')} · {concert.venue}, {concert.city}
                   </p>

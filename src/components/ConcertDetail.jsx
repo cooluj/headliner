@@ -43,7 +43,14 @@ export default function ConcertDetail({
         </span>
         <div>
           <h1>{name}</h1>
-          {artist.genre && <p className="detail-sub">{artist.genre} · {artist.monthlyListeners} monthly listeners on Spotify</p>}
+          {artist.genre && (
+            <p className="detail-sub">
+              {artist.genre}
+              {artist.monthlyListeners
+                ? ` · ${artist.monthlyListeners} ${artist.listenersLabel || 'monthly listeners'} on Spotify`
+                : ''}
+            </p>
+          )}
           {concert.tag && <span className="card-tag detail-tag">{concert.tag}</span>}
         </div>
       </section>
@@ -55,25 +62,34 @@ export default function ConcertDetail({
             <dt>Date</dt>
             <dd>{format(date, 'EEEE, MMMM d, yyyy')}</dd>
             <dt>Time</dt>
-            <dd>Doors 7:00 PM · Show {concert.time}</dd>
+            <dd>{concert.time}</dd>
             <dt>Venue</dt>
             <dd>{concert.venue}, {concert.city}, WA</dd>
             <dt>Tickets</dt>
             <dd>{concert.price > 0 ? `From $${concert.price}` : 'See SeatGeek for prices'}</dd>
           </dl>
           <div className="detail-actions">
-            {concert.ticketUrl && (
-              <a className="btn btn-ticket" href={concert.ticketUrl} target="_blank" rel="noreferrer">
-                Get tickets ↗
-              </a>
-            )}
+            <a
+              className="btn btn-ticket"
+              href={
+                concert.ticketUrl ||
+                `https://seatgeek.com/search?q=${encodeURIComponent(`${name} ${concert.city}`)}`
+              }
+              target="_blank"
+              rel="noreferrer"
+            >
+              {concert.ticketUrl ? 'Get tickets ↗' : 'Find tickets on SeatGeek ↗'}
+            </a>
             <button
               className={isSaved ? 'btn btn-saved' : 'btn btn-primary'}
               onClick={() => onToggleSave(concert.id)}
             >
               {isSaved ? '★ Saved' : '☆ Save this show'}
             </button>
-            <button className="btn btn-ghost" onClick={() => onOpenArtist(artist.id)}>
+            <button
+              className="btn btn-ghost"
+              onClick={() => onOpenArtist(artist.id, name)}
+            >
               More from {name}
             </button>
           </div>

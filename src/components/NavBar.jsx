@@ -52,9 +52,13 @@ export default function NavBar({
           </button>
         )}
 
-        <div className="nav-saved" title="Shows you've saved">
+        <button
+          className="nav-saved"
+          title="Shows you've saved"
+          onClick={() => onNavigate({ name: 'saved' })}
+        >
           ★ {savedCount} saved
-        </div>
+        </button>
       </div>
     </header>
   );

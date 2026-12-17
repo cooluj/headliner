@@ -12,7 +12,15 @@ export default function ConcertCard({ concert, artist, isSaved, onToggleSave, on
     <article className="concert-card">
       <button
         className="card-art"
-        style={{ background: `linear-gradient(135deg, ${artist.color}, #14141c)` }}
+        style={
+          concert.image
+            ? {
+                backgroundImage: `linear-gradient(rgba(10,10,16,0.25), rgba(10,10,16,0.55)), url(${concert.image})`,
+                backgroundSize: 'cover',
+                backgroundPosition: 'center',
+              }
+            : { background: `linear-gradient(135deg, ${concert.color || artist.color}, #14141c)` }
+        }
         onClick={() => onOpen(concert.id)}
         aria-label={`Details for ${name}`}
       >
@@ -29,6 +37,9 @@ export default function ConcertCard({ concert, artist, isSaved, onToggleSave, on
           {format(safeDate, 'EEE, MMM d, yyyy')} · {concert.time}
         </p>
         <p className="card-meta">{concert.venue} · {concert.city}</p>
+        {concert.matchedArtist && concert.matchedArtist !== name && (
+          <p className="card-meta">With {concert.matchedArtist}</p>
+        )}
 
         <div className="card-actions">
           <span className="card-price">{concert.price > 0 ? `from $${concert.price}` : 'Price on SeatGeek'}</span>

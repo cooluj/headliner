@@ -6,6 +6,7 @@ export default function Feed({
   artists,
   followedIds,
   feedConcerts,
+  feedLoading,
   releases,
   savedIds,
   artistById,
@@ -35,17 +36,24 @@ export default function Feed({
       <section>
         <div className="section-head">
           <h2>Coming up from your artists</h2>
-          <span className="section-sub">{feedConcerts.length} shows near Seattle</span>
+          <span className="section-sub">
+            {feedLoading ? 'Checking SeatGeek…' : `${feedConcerts.length} shows near Seattle`}
+          </span>
         </div>
-        {feedConcerts.length === 0 ? (
-          <p className="empty">No upcoming shows from the artists you follow right now. Follow more artists above, or check Discover.</p>
+        {feedLoading ? (
+          <p className="empty">Checking every Seattle-area listing against your artists…</p>
+        ) : feedConcerts.length === 0 ? (
+          <p className="empty">
+            None of your {followedIds.length} artists have a Seattle-area show listed
+            right now. Check Discover for everything coming up.
+          </p>
         ) : (
           <div className="card-grid">
             {feedConcerts.map((concert) => (
               <ConcertCard
                 key={concert.id}
                 concert={concert}
-                artist={artistById(concert.artistId)}
+                artist={artistById(concert.artistId, concert.matchedArtist || concert.artistName)}
                 isSaved={savedIds.includes(concert.id)}
                 onToggleSave={onToggleSave}
                 onOpen={onOpenConcert}
@@ -114,6 +122,15 @@ function ReleaseRow({ release, artist, knownArtist, onOpenArtist }) {
   );
 
   if (!knownArtist) {
+    // Not one of my artists: link to the release on Spotify instead
+    // of a dead row.
+    if (release.spotifyUrl) {
+      return (
+        <a className="release-row" href={release.spotifyUrl} target="_blank" rel="noreferrer">
+          {content}
+        </a>
+      );
+    }
     return <div className="release-row release-row-static">{content}</div>;
   }
   return (

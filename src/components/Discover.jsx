@@ -12,15 +12,18 @@ export default function Discover({ concerts, savedIds, artistById, onToggleSave,
     return hay.includes(query.toLowerCase());
   });
 
+  const [shown, setShown] = useState(60);
   const sorted = [...filtered].sort((a, b) =>
-    sort === 'date' ? a.date.localeCompare(b.date) : a.price - b.price
+    sort === 'date'
+      ? a.date.localeCompare(b.date)
+      : (a.price || Infinity) - (b.price || Infinity)
   );
 
   return (
     <main className="page">
       <section className="hero hero-small">
         <h1>Every show coming to Seattle</h1>
-        <p>All upcoming Seattle shows.</p>
+        <p>{concerts.length} upcoming shows in the Seattle area.</p>
       </section>
 
       <div className="discover-controls">
@@ -29,7 +32,10 @@ export default function Discover({ concerts, savedIds, artistById, onToggleSave,
           type="search"
           placeholder="Search artist or venue…"
           value={query}
-          onChange={(e) => setQuery(e.target.value)}
+          onChange={(e) => {
+            setQuery(e.target.value);
+            setShown(60);
+          }}
         />
         <div className="sort-toggle" role="group" aria-label="Sort concerts">
           <button className={sort === 'date' ? 'sort-btn active' : 'sort-btn'} onClick={() => setSort('date')}>
@@ -45,17 +51,24 @@ export default function Discover({ concerts, savedIds, artistById, onToggleSave,
         <p className="empty">No shows match that search.</p>
       ) : (
         <div className="card-grid">
-          {sorted.map((concert) => (
+          {sorted.slice(0, shown).map((concert) => (
             <ConcertCard
               key={concert.id}
               concert={concert}
-              artist={artistById(concert.artistId)}
+              artist={artistById(concert.artistId, concert.artistName)}
               isSaved={savedIds.includes(concert.id)}
               onToggleSave={onToggleSave}
               onOpen={onOpenConcert}
             />
           ))}
         </div>
+      )}
+      {sorted.length > shown && (
+        <p className="show-more-row">
+          <button className="btn btn-ghost" onClick={() => setShown(shown + 60)}>
+            Show more ({sorted.length - shown} left)
+          </button>
+        </p>
       )}
     </main>
   );

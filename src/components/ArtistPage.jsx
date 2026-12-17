@@ -5,6 +5,7 @@ import ConcertCard from './ConcertCard.jsx';
 export default function ArtistPage({
   artist,
   concerts,
+  loading,
   isFollowing,
   savedIds,
   artistById,
@@ -33,36 +34,46 @@ export default function ArtistPage({
               ? ` · ${artist.monthlyListeners} ${artist.listenersLabel || 'monthly listeners'} on Spotify`
               : ''}
           </p>
-          {artist.spotifyUrl && (
-            <p className="detail-sub">
-              <a className="detail-spotify-link" href={artist.spotifyUrl} target="_blank" rel="noreferrer">
-                Open in Spotify ↗
-              </a>
-            </p>
-          )}
+          <p className="detail-sub">
+            <a
+              className="detail-spotify-link"
+              href={
+                artist.spotifyUrl ||
+                `https://open.spotify.com/search/${encodeURIComponent(artist.name)}`
+              }
+              target="_blank"
+              rel="noreferrer"
+            >
+              Open in Spotify ↗
+            </a>
+          </p>
         </div>
-        <button
-          className={isFollowing ? 'btn btn-following detail-follow' : 'btn btn-follow detail-follow'}
-          onClick={() => onToggleFollow(artist.id)}
-        >
-          {isFollowing ? 'Following' : 'Follow'}
-        </button>
+        {artist.known && (
+          <button
+            className={isFollowing ? 'btn btn-following detail-follow' : 'btn btn-follow detail-follow'}
+            onClick={() => onToggleFollow(artist.id)}
+          >
+            {isFollowing ? 'Following' : 'Follow'}
+          </button>
+        )}
       </section>
 
       <section>
         <div className="section-head">
-          <h2>Upcoming in Seattle</h2>
+          <h2>Upcoming in the Seattle area</h2>
           <span className="section-sub">{concerts.length} show{concerts.length === 1 ? '' : 's'}</span>
         </div>
-        {concerts.length === 0 ? (
-          <p className="empty">No Seattle shows listed right now.</p>
+        {loading ? (
+          <p className="empty">Checking SeatGeek for {artist.name} shows…</p>
+        ) : concerts.length === 0 ? (
+          <p className="empty">No Seattle-area shows listed for {artist.name} right now.</p>
         ) : (
           <div className="card-grid">
             {concerts.map((concert) => (
               <ConcertCard
                 key={concert.id}
                 concert={concert}
-                artist={artistById(concert.artistId)}
+                artist={artistById(concert.artistId, concert.artistName)}
                 isSaved={savedIds.includes(concert.id)}
                 onToggleSave={onToggleSave}
                 onOpen={onOpenConcert}
