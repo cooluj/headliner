@@ -10,14 +10,8 @@ import * as spotifyAuth from './services/spotifyAuth.js';
 import * as seatgeek from './services/seatgeek.js';
 import * as firebase from './services/firebase.js';
 
-// Headliner — final build.
-// All data flows through the service layer:
-//   spotifyAuth.js -> Spotify sign-in (Authorization Code + PKCE)
-//   spotify.js     -> artists, follows, new releases (real Spotify API when
-//                     connected, mock data otherwise)
-//   seatgeek.js-> concert listings (mock data — real API is a later step)
-//   firebase.js    -> saved shows, logged shows, follow edits (Firestore,
-//                     users/demo-user; localStorage fallback)
+// Headliner app. Spotify for artists, SeatGeek for Seattle shows,
+// Firestore for saved and logged shows.
 export default function App() {
   const [artists, setArtists] = useState([]);
   const [followedIds, setFollowedIds] = useState([]);
@@ -204,10 +198,8 @@ export default function App() {
       )}
 
       <footer className="footer">
-        Headliner · HCDE 438 Final Project · Midpoint build —{' '}
-        {spotifyConnected
-          ? 'artists, follows, and new releases live from your Spotify; concert listings are demo data; saved shows and history stored in Cloud Firestore.'
-          : 'demo artist and release data (connect Spotify for your real library); concert listings are demo data; saved shows, history, and follows stored in Cloud Firestore.'}
+        Headliner, HCDE 438 final project. Concert listings from SeatGeek.
+        {spotifyConnected ? ' Artists from your Spotify.' : ' Connect Spotify to see your artists.'}
       </footer>
     </div>
   );
