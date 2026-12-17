@@ -1,7 +1,7 @@
 // Seattle-area concert listings from SeatGeek. My Ticketmaster access
 // never turned on, so I switched. Demo listings are the fallback.
 
-import { concerts, pastConcerts, artists as mockArtists } from '../data/mockData.js';
+import { concerts, artists as mockArtists } from '../data/mockData.js';
 import { getArtists } from './spotify.js';
 
 const CLIENT_ID = import.meta.env.VITE_SEATGEEK_CLIENT_ID;
@@ -11,7 +11,7 @@ const API_BASE = 'https://api.seatgeek.com/2/events';
 // Redmond shows count as "in town" too. City-only search missed those.
 const METRO = { lat: '47.6062', lon: '-122.3321', range: '50mi' };
 
-const ALL_CONCERTS = [...concerts, ...pastConcerts];
+const ALL_CONCERTS = concerts;
 
 // Real listings seen this session, by id. Detail, saved and history
 // views look concerts up by id, so results are saved here first.

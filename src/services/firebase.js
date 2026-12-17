@@ -3,7 +3,6 @@
 
 import { doc, getDoc, setDoc } from 'firebase/firestore';
 import { db } from '../firebaseConfig.js';
-import { seedLoggedShows } from '../data/mockData.js';
 
 const userDocRef = doc(db, 'users', 'demo-user');
 
@@ -47,10 +46,18 @@ let loadPromise = null;
 // the localStorage fallback.
 let firestoreDown = false;
 
+// Old demo seed entries (Japanese Breakfast p1, Bon Iver p2) were
+// written into Firestore/localStorage before. Drop them on load so
+// History only shows shows actually logged in the app.
+const SEED_CONCERT_IDS = new Set(['p1', 'p2']);
+function cleanLogged(logged) {
+  return (logged ?? []).filter((l) => !SEED_CONCERT_IDS.has(l.concertId));
+}
+
 function defaultState(fallbackFollowedIds) {
   return {
     savedIds: [],
-    logged: seedLoggedShows,
+    logged: [],
     followedIds: fallbackFollowedIds ?? null,
   };
 }
@@ -78,9 +85,13 @@ function loadState(fallbackFollowedIds) {
           const data = snap.data();
           state = {
             savedIds: data.savedIds ?? [],
-            logged: data.logged ?? seedLoggedShows,
+            logged: cleanLogged(data.logged),
             followedIds: data.followedIds ?? null,
           };
+          // Write the seed cleanup back so Firestore stops holding them.
+          if (state.logged.length !== (data.logged ?? []).length) {
+            await persist();
+          }
         } else {
           // First run ever: create users/demo-user with the default state.
           state = defaultState(fallbackFollowedIds);
@@ -91,7 +102,7 @@ function loadState(fallbackFollowedIds) {
         firestoreDown = true;
         state = {
           savedIds: readLocal(KEYS.saved, []),
-          logged: readLocal(KEYS.logged, seedLoggedShows),
+          logged: cleanLogged(readLocal(KEYS.logged, [])),
           followedIds: readLocal(KEYS.followed, fallbackFollowedIds ?? null),
         };
       }
