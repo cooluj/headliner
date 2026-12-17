@@ -1,5 +1,5 @@
 import { format } from 'date-fns';
-import { findConcertById } from '../services/ticketmaster.js';
+import { findConcertById } from '../services/seatgeek.js';
 
 // History: the piece Bandsintown and Songkick leave out — every show the
 // user has attended and logged, with their rating and note.

@@ -9,7 +9,7 @@ export default function Discover({ concerts, savedIds, artistById, onToggleSave,
 
   const filtered = concerts.filter((c) => {
     const artist = artistById(c.artistId);
-    const hay = `${artist.name} ${c.venue}`.toLowerCase();
+    const hay = `${c.artistName || artist.name} ${c.venue}`.toLowerCase();
     return hay.includes(query.toLowerCase());
   });
 

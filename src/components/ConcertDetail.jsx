@@ -20,6 +20,7 @@ export default function ConcertDetail({
   const [justLogged, setJustLogged] = useState(false);
 
   const date = new Date(`${concert.date}T12:00:00`);
+  const name = concert.artistName || artist.name;
 
   const handleLog = () => {
     if (rating === 0) return;
@@ -38,11 +39,11 @@ export default function ConcertDetail({
 
       <section className="detail-hero" style={{ background: `linear-gradient(135deg, ${artist.color}, #101018)` }}>
         <span className="detail-initials">
-          {artist.name.split(' ').filter(Boolean).slice(0, 2).map((w) => w[0]).join('')}
+          {name.split(' ').filter(Boolean).slice(0, 2).map((w) => w[0]).join('')}
         </span>
         <div>
-          <h1>{artist.name}</h1>
-          <p className="detail-sub">{artist.genre} · {artist.monthlyListeners} monthly listeners on Spotify</p>
+          <h1>{name}</h1>
+          {artist.genre && <p className="detail-sub">{artist.genre} · {artist.monthlyListeners} monthly listeners on Spotify</p>}
           {concert.tag && <span className="card-tag detail-tag">{concert.tag}</span>}
         </div>
       </section>
@@ -58,7 +59,7 @@ export default function ConcertDetail({
             <dt>Venue</dt>
             <dd>{concert.venue} — {concert.city}, WA</dd>
             <dt>Tickets</dt>
-            <dd>From ${concert.price}</dd>
+            <dd>{concert.price > 0 ? `From $${concert.price}` : 'See SeatGeek for prices'}</dd>
           </dl>
           <div className="detail-actions">
             <a className="btn btn-ticket" href={concert.ticketUrl} target="_blank" rel="noreferrer">
@@ -71,7 +72,7 @@ export default function ConcertDetail({
               {isSaved ? '★ Saved' : '☆ Save this show'}
             </button>
             <button className="btn btn-ghost" onClick={() => onOpenArtist(artist.id)}>
-              More from {artist.name}
+              More from {name}
             </button>
           </div>
         </div>
