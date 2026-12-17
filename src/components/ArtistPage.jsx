@@ -55,7 +55,7 @@ export default function ArtistPage({
           <span className="section-sub">{concerts.length} show{concerts.length === 1 ? '' : 's'}</span>
         </div>
         {concerts.length === 0 ? (
-          <p className="empty">No Seattle dates announced yet — we'll surface them here the moment they are.</p>
+          <p className="empty">No Seattle shows listed right now.</p>
         ) : (
           <div className="card-grid">
             {concerts.map((concert) => (

@@ -2,7 +2,7 @@ import { useState } from 'react';
 import { format } from 'date-fns';
 
 // Concert detail view: full show info, ticket link, save toggle, and the
-// "log attended" flow — star rating + a short note, saved to the user's
+// "log attended" flow, star rating + a short note, saved to the user's
 // concert history (History view).
 export default function ConcertDetail({
   concert,
@@ -57,14 +57,16 @@ export default function ConcertDetail({
             <dt>Time</dt>
             <dd>Doors 7:00 PM · Show {concert.time}</dd>
             <dt>Venue</dt>
-            <dd>{concert.venue} — {concert.city}, WA</dd>
+            <dd>{concert.venue}, {concert.city}, WA</dd>
             <dt>Tickets</dt>
             <dd>{concert.price > 0 ? `From $${concert.price}` : 'See SeatGeek for prices'}</dd>
           </dl>
           <div className="detail-actions">
-            <a className="btn btn-ticket" href={concert.ticketUrl} target="_blank" rel="noreferrer">
-              Get tickets ↗
-            </a>
+            {concert.ticketUrl && (
+              <a className="btn btn-ticket" href={concert.ticketUrl} target="_blank" rel="noreferrer">
+                Get tickets ↗
+              </a>
+            )}
             <button
               className={isSaved ? 'btn btn-saved' : 'btn btn-primary'}
               onClick={() => onToggleSave(concert.id)}
@@ -80,7 +82,7 @@ export default function ConcertDetail({
         <div className="detail-log card-panel">
           <h2>{existingLog ? 'Your log' : 'Been to this show?'}</h2>
           <p className="section-sub">
-            Log it with a rating and a note — it lands in your concert history.
+            Log it with a rating and a note, it lands in your concert history.
           </p>
 
           <div className="stars" role="radiogroup" aria-label="Star rating">
@@ -101,7 +103,7 @@ export default function ConcertDetail({
 
           <textarea
             className="note-input"
-            placeholder="Short note — how was it? Who did you go with? Best song?"
+            placeholder="Short note, how was it? Who did you go with? Best song?"
             value={note}
             onChange={(e) => setNote(e.target.value)}
             rows={3}

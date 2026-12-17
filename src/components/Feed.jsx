@@ -1,10 +1,7 @@
 import ArtistRow from './ArtistRow.jsx';
 import ConcertCard from './ConcertCard.jsx';
 
-// Home feed: the personalized view — followed artists, their upcoming
-// concerts near Seattle, and new releases. When Spotify is connected the
-// artists and releases are the user's real Spotify data; the concert
-// listings are demo data until the Ticketmaster integration lands.
+// Home feed. Followed artists, their Seattle shows, and new releases.
 export default function Feed({
   artists,
   followedIds,
@@ -23,8 +20,7 @@ export default function Feed({
       <section className="hero">
         <h1>Never find out about a show too late.</h1>
         <p>
-          Your feed is built from the artists you follow on Spotify, matched against
-          concerts coming to Seattle — plus every show you've been to, in one place.
+          Shows in Seattle from artists you follow on Spotify.
         </p>
       </section>
 
@@ -67,7 +63,7 @@ export default function Feed({
           </span>
         </div>
         {releases.length === 0 ? (
-          <p className="empty">No new releases right now — check back soon.</p>
+          <p className="empty">No new releases right now.</p>
         ) : (
           <div className="release-list">
             {releases.map((release) => (

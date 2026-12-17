@@ -1,8 +1,7 @@
 import { useState } from 'react';
 import ConcertCard from './ConcertCard.jsx';
 
-// Discover: every concert coming to Seattle — not just followed artists —
-// sortable by date or price. This is the "learn your city's venues" view.
+// Discover page. All Seattle shows, with search and sort.
 export default function Discover({ concerts, savedIds, artistById, onToggleSave, onOpenConcert }) {
   const [sort, setSort] = useState('date');
   const [query, setQuery] = useState('');
@@ -21,7 +20,7 @@ export default function Discover({ concerts, savedIds, artistById, onToggleSave,
     <main className="page">
       <section className="hero hero-small">
         <h1>Every show coming to Seattle</h1>
-        <p>Followed or not — the whole city's calendar, in one list.</p>
+        <p>All upcoming Seattle shows.</p>
       </section>
 
       <div className="discover-controls">

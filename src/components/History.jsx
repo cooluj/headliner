@@ -1,8 +1,7 @@
 import { format } from 'date-fns';
 import { findConcertById } from '../services/seatgeek.js';
 
-// History: the piece Bandsintown and Songkick leave out — every show the
-// user has attended and logged, with their rating and note.
+// History page. Shows I logged, with ratings and notes.
 export default function History({ loggedShows, artistById, onOpenConcert }) {
   const entries = loggedShows
     .map((log) => ({ log, concert: findConcertById(log.concertId) }))
@@ -20,7 +19,7 @@ export default function History({ loggedShows, artistById, onOpenConcert }) {
         <h1>Your concert history</h1>
         <p>
           {entries.length} show{entries.length === 1 ? '' : 's'} logged
-          {avg ? ` · average rating ${avg}/5` : ''} — the shows behind you, next to the ones ahead.
+          {avg ? ` · average rating ${avg}/5` : ''}
         </p>
       </section>
 
