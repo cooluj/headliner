@@ -78,16 +78,25 @@ function slugify(name) {
 }
 
 // Artist name <-> id, from the demo catalog plus my Spotify artists.
+// Also keeps each artist's Spotify photo by name and id: SeatGeek
+// sends no performer image at all (checked, 0 of 300 events), so the
+// Spotify photo is the only real artist image a card can show.
 let mapsPromise = null;
 function loadArtistMaps() {
   if (!mapsPromise) {
     mapsPromise = (async () => {
       const byName = new Map();
       const byId = new Map();
+      const imageByName = new Map();
+      const imageById = new Map();
       const add = (a) => {
         if (a && a.name && a.id) {
           byName.set(normalizeName(a.name), a.id);
           byId.set(a.id, a.name);
+          if (a.image) {
+            imageByName.set(normalizeName(a.name), a.image);
+            imageById.set(a.id, a.image);
+          }
         }
       };
       mockArtists.forEach(add);
@@ -96,7 +105,7 @@ function loadArtistMaps() {
       } catch {
         // Spotify list unavailable, demo catalog still works.
       }
-      return { byName, byId };
+      return { byName, byId, imageByName, imageById };
     })();
   }
   return mapsPromise;
@@ -122,7 +131,8 @@ function splitDateTime(local) {
 // SeatGeek event -> the app's concert shape. Null for junk listings:
 // no date, date still to be announced, outside Washington, or a
 // placeholder date years out (SeatGeek has some dated 2035).
-function mapEvent(event, byName) {
+function mapEvent(event, maps) {
+  const { byName, imageByName } = maps;
   const when = splitDateTime(event.datetime_local);
   if (!when || event.datetime_tbd || event.date_tbd) return null;
   const venue = event.venue || {};
@@ -158,17 +168,25 @@ function mapEvent(event, byName) {
     tag: null,
     ticketUrl:
       event.url && event.url.startsWith('https://seatgeek.com/') ? event.url : null,
-    image: primary.image || null,
+    // Card photo: SeatGeek performer image if it ever sends one,
+    // else the Spotify photo of any performer on the bill I have
+    // (headliner first). Null means the card uses gradient+initials.
+    image:
+      primary.image ||
+      (primary.images &&
+        (primary.images.huge || primary.images.large || primary.images.medium)) ||
+      performers.map((p) => imageByName.get(normalizeName(p.name))).find(Boolean) ||
+      null,
     // SeatGeek sends no artist photo, but it does send a color.
     color: primary.ada_dominant_image_color || null,
   };
 }
 
 async function mapEvents(events) {
-  const { byName } = await loadArtistMaps();
+  const maps = await loadArtistMaps();
   const byId = new Map();
   for (const event of events) {
-    const concert = mapEvent(event, byName);
+    const concert = mapEvent(event, maps);
     if (concert && !byId.has(concert.id)) byId.set(concert.id, concert);
   }
   return [...byId.values()].sort((a, b) => a.date.localeCompare(b.date));
@@ -212,7 +230,7 @@ export async function getAllConcerts(city = 'Seattle') {
 export async function getConcertsByArtists(artistIds) {
   if (!CLIENT_ID) return mockByArtists(artistIds);
   try {
-    const { byId } = await loadArtistMaps();
+    const { byId, imageById } = await loadArtistMaps();
     // normalized name -> my artist id
     const wanted = new Map();
     for (const id of artistIds) {
@@ -233,6 +251,7 @@ export async function getConcertsByArtists(artistIds) {
           ...concert,
           artistId: hit.id,
           matchedArtist: hit.name,
+          image: concert.image || imageById.get(hit.id) || null,
         });
       }
     }
