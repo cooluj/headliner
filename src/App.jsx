@@ -7,15 +7,15 @@ import ConcertDetail from './components/ConcertDetail.jsx';
 import ArtistPage from './components/ArtistPage.jsx';
 import * as spotify from './services/spotify.js';
 import * as spotifyAuth from './services/spotifyAuth.js';
-import * as ticketmaster from './services/ticketmaster.js';
+import * as seatgeek from './services/seatgeek.js';
 import * as firebase from './services/firebase.js';
 
-// Headliner — midpoint build.
+// Headliner — final build.
 // All data flows through the service layer:
 //   spotifyAuth.js -> Spotify sign-in (Authorization Code + PKCE)
 //   spotify.js     -> artists, follows, new releases (real Spotify API when
 //                     connected, mock data otherwise)
-//   ticketmaster.js-> concert listings (mock data — real API is a later step)
+//   seatgeek.js-> concert listings (mock data — real API is a later step)
 //   firebase.js    -> saved shows, logged shows, follow edits (Firestore,
 //                     users/demo-user; localStorage fallback)
 export default function App() {
@@ -42,7 +42,7 @@ export default function App() {
 
   // Initial load: finish any Spotify sign-in redirect first, then artists +
   // follows from Spotify, user data from Firebase, the full Seattle
-  // calendar from Ticketmaster.
+  // calendar from SeatGeek.
   useEffect(() => {
     (async () => {
       await spotifyAuth.handleSpotifyCallback();
@@ -54,7 +54,7 @@ export default function App() {
         spotify.getFollowedArtistIds(),
         firebase.getSavedShowIds(),
         firebase.getLoggedShows(),
-        ticketmaster.getAllConcerts('Seattle'),
+        seatgeek.getAllConcerts('Seattle'),
       ]);
       // While connected, Spotify's followed list is the source of truth and
       // the Firestore follow list is left untouched. Otherwise the follows
@@ -76,7 +76,7 @@ export default function App() {
     if (loading) return;
     (async () => {
       const [concerts, rels] = await Promise.all([
-        ticketmaster.getConcertsByArtists(followedIds),
+        seatgeek.getConcertsByArtists(followedIds),
         spotify.getNewReleases(followedIds),
       ]);
       setFeedConcerts(concerts);
@@ -132,7 +132,7 @@ export default function App() {
   }
 
   const selectedConcert =
-    view.name === 'concert' ? ticketmaster.findConcertById(view.id) : null;
+    view.name === 'concert' ? seatgeek.findConcertById(view.id) : null;
   const selectedArtist = view.name === 'artist' ? artistById(view.id) : null;
 
   return (
