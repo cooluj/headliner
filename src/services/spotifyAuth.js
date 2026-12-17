@@ -1,24 +1,5 @@
-// ---------------------------------------------------------------------------
-// Spotify auth — Authorization Code flow with PKCE, entirely client-side.
-//
-// There is no backend and no client secret: PKCE is what makes the
-// authorization-code flow safe for a browser-only app like this one.
-//
-//   1. loginWithSpotify() generates a random code verifier, stores it in
-//      sessionStorage, derives its SHA-256 code challenge, and redirects
-//      the browser to Spotify's authorize page.
-//   2. Spotify redirects back to redirect_uri (the app root) with ?code=…
-//   3. handleSpotifyCallback() exchanges the code + stored verifier for
-//      tokens at /api/token and saves them in localStorage.
-//   4. getAccessToken() hands out the stored token, silently refreshing it
-//      with the refresh token when it has expired.
-//
-// The Client ID comes from the VITE_SPOTIFY_CLIENT_ID env var (see
-// .env.example) — it is a public identifier, not a secret, and is never
-// hardcoded here. The redirect URI (window.location.origin + "/") must be
-// registered in the Spotify Developer Dashboard for every origin the app
-// runs on (localhost for dev, the Vercel domain in production).
-// ---------------------------------------------------------------------------
+// Spotify sign in with PKCE. No backend and no client secret.
+// Tokens are kept in localStorage and refreshed when they expire.
 
 const CLIENT_ID = import.meta.env.VITE_SPOTIFY_CLIENT_ID;
 const SCOPES = 'user-follow-read user-top-read';
@@ -73,7 +54,7 @@ function readTokens() {
 function storeTokens(tokenResponse, fallbackRefreshToken) {
   const tokens = {
     accessToken: tokenResponse.access_token,
-    // Refresh responses don't always include a new refresh token — keep
+    // Refresh responses don't always include a new refresh token, keep
     // the previous one when they don't.
     refreshToken: tokenResponse.refresh_token || fallbackRefreshToken || null,
     expiresAt: Date.now() + (tokenResponse.expires_in || 3600) * 1000,
@@ -81,7 +62,7 @@ function storeTokens(tokenResponse, fallbackRefreshToken) {
   try {
     localStorage.setItem(TOKEN_KEY, JSON.stringify(tokens));
   } catch {
-    // storage blocked — the session just won't stay connected
+    // storage blocked, the session just won't stay connected
   }
   return tokens;
 }
@@ -109,7 +90,7 @@ export function isConnected() {
 export async function loginWithSpotify() {
   if (!CLIENT_ID) {
     console.warn(
-      'Headliner: VITE_SPOTIFY_CLIENT_ID is not set — see .env.example. ' +
+      'Headliner: VITE_SPOTIFY_CLIENT_ID is not set, see .env.example. ' +
         'The authorize URL will not work until it is configured.'
     );
   }
@@ -117,7 +98,7 @@ export async function loginWithSpotify() {
   try {
     sessionStorage.setItem(VERIFIER_KEY, verifier);
   } catch {
-    // sessionStorage blocked — the callback exchange will fail and the app
+    // sessionStorage blocked, the callback exchange will fail and the app
     // simply stays in the not-connected (mock data) state.
   }
   const challenge = await generateCodeChallenge(verifier);
@@ -143,7 +124,7 @@ export async function handleSpotifyCallback() {
   const error = params.get('error');
   if (!code && !error) return false;
 
-  // The code is single-use — remove it from the URL whatever happens next,
+  // The code is single-use, remove it from the URL whatever happens next,
   // so a refresh doesn't try to exchange it again.
   window.history.replaceState({}, document.title, window.location.pathname);
   if (error || !code) return false;

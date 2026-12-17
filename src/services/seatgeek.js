@@ -1,13 +1,5 @@
-// SeatGeek service — real Seattle concert listings.
-//
-// Ticketmaster developer access never turned on, so concert listings come
-// from the SeatGeek API instead. It asks for concert events in Seattle,
-// sorted by date. For the feed, it keeps only shows by artists the user
-// follows on Spotify. Each result is turned into the same concert shape
-// the app already uses, so no component had to change.
-//
-// If there is no client id, or the API call fails, every function falls
-// back to the demo listings in data/mockData.js. The app never breaks.
+// Seattle concert listings from SeatGeek. My Ticketmaster access never
+// turned on, so I switched. Demo listings are the fallback.
 
 import { concerts, pastConcerts, artists as mockArtists } from '../data/mockData.js';
 import { getArtists } from './spotify.js';
@@ -73,7 +65,7 @@ function loadArtistMaps() {
       try {
         (await getArtists()).forEach(add);
       } catch {
-        // Spotify list unavailable — demo catalog still works.
+        // Spotify list unavailable, demo catalog still works.
       }
       return { byName, byId };
     })();

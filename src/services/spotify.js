@@ -1,24 +1,5 @@
-// ---------------------------------------------------------------------------
-// Spotify service — the user's artists and new releases.
-//
-// CONNECTED (the user has signed in with Spotify — see spotifyAuth.js):
-//   SENT UP:   the OAuth access token (Authorization Code + PKCE flow,
-//              scopes user-follow-read + user-top-read) with each request:
-//                GET https://api.spotify.com/v1/me/following?type=artist&limit=50
-//                GET https://api.spotify.com/v1/me/top/artists?limit=20
-//                GET https://api.spotify.com/v1/browse/new-releases?limit=20&country=US
-//   COMES DOWN: the artists the user actually follows on Spotify (or, when
-//              they follow nobody, their top artists) and Spotify's current
-//              new-releases list. Responses are normalized into the artist /
-//              release shapes the UI uses (see data/mockData.js).
-//   FOLLOWS:   while connected, the followed list from the API is the
-//              source of truth — App.jsx does not merge or persist the
-//              Firestore follow list in that state.
-//
-// NOT CONNECTED (or any API failure — 401 after a refresh attempt, network
-// error, empty response): every function falls back to the mock data, so
-// the app behaves exactly like the Week 1 build and never breaks.
-// ---------------------------------------------------------------------------
+// Gets followed artists, top artists, and new releases from Spotify.
+// If Spotify is not connected, it uses the demo data instead.
 
 import {
   artists as mockArtists,
@@ -33,7 +14,7 @@ const API_BASE = 'https://api.spotify.com/v1';
 
 // GET a Spotify API URL with the stored access token. On a 401, tries one
 // token refresh and retries once. Returns parsed JSON, or null when there
-// is no usable token. Throws on other HTTP/network failures — callers
+// is no usable token. Throws on other HTTP/network failures, callers
 // catch and fall back to mock data.
 async function spotifyFetch(url) {
   let token = await getAccessToken();
@@ -157,7 +138,7 @@ function loadSpotifyArtists() {
             followedIds: followedItems.map((a) => a.id),
           };
         }
-        // Follows nobody — fall back to their top artists so the app still
+        // Follows nobody, fall back to their top artists so the app still
         // personalizes. None of them count as "followed".
         const topData = await spotifyFetch(
           `${API_BASE}/me/top/artists?limit=20&time_range=medium_term`
@@ -192,7 +173,7 @@ export async function getFollowedArtistIds() {
 }
 
 // The mock artist catalog. App.jsx merges these into its id lookup (behind
-// the display artists) so the mock Ticketmaster listings still resolve to
+// the display artists) so the demo listings still resolve to
 // real names/colors while the user is connected to Spotify and the display
 // list holds only their Spotify artists.
 export function getMockArtistCatalog() {
@@ -202,7 +183,7 @@ export function getMockArtistCatalog() {
 // --- New releases ------------------------------------------------------------------
 
 // Connected: Spotify's current new releases (global list, not filtered to
-// followed artists — the endpoint is already a curated discovery list).
+// followed artists, the endpoint is already a curated discovery list).
 // Not connected / API failure: the mock releases from followed artists,
 // exactly as the Week 1 build behaved.
 export async function getNewReleases(followedIds) {

@@ -1,26 +1,5 @@
-// ---------------------------------------------------------------------------
-// Firebase service — per-user data, backed by Cloud Firestore.
-//
-// CONNECTED: Firestore is real (project "headliner-ujjawal", (default)
-// database in test mode). There is no user auth yet (Auth is a later
-// assignment), so all of the demo user's data lives in one document:
-//
-//   users/demo-user
-//     savedIds:    [concertId, ...]                    — saved shows
-//     logged:      [{ concertId, rating, note }, ...]  — attended shows
-//     followedIds: [artistId, ...]                     — followed artists
-//
-// SENT UP:   every change (save/unsave a show, log an attended show,
-//            follow/unfollow an artist) is written to that document with
-//            setDoc(..., { merge: true }).
-// COMES DOWN: on app load, one getDoc reads the whole document, so saved
-//            shows, concert history, and follows are the same on any
-//            device or browser.
-//
-// FALLBACK: if Firestore is unreachable, the service falls back to the
-// previous localStorage-backed behavior (same keys as before), so the app
-// never breaks. Every Firestore write is also mirrored to localStorage.
-// ---------------------------------------------------------------------------
+// Saved shows, logged shows, and follows. Stored in Firestore under
+// users/demo-user, with localStorage as a backup if Firestore is down.
 
 import { doc, getDoc, setDoc } from 'firebase/firestore';
 import { db } from '../firebaseConfig.js';
@@ -49,7 +28,7 @@ function writeLocal(key, value) {
   try {
     localStorage.setItem(key, JSON.stringify(value));
   } catch {
-    // storage full/blocked — non-fatal
+    // storage full/blocked, non-fatal
   }
 }
 
@@ -64,7 +43,7 @@ function mirrorToLocal(state) {
 // In-memory copy of users/demo-user, loaded once per session.
 let state = null;
 let loadPromise = null;
-// Set if the initial Firestore read fails — the whole session then runs on
+// Set if the initial Firestore read fails, the whole session then runs on
 // the localStorage fallback.
 let firestoreDown = false;
 
@@ -84,7 +63,7 @@ async function persist() {
     if (state.followedIds) data.followedIds = state.followedIds;
     await setDoc(userDocRef, data, { merge: true });
   } catch (err) {
-    // Write failed (offline, rules, ...) — localStorage mirror already has
+    // Write failed (offline, rules, ...), localStorage mirror already has
     // the data, so the session keeps working.
     console.warn('Headliner: Firestore write failed, using local copy.', err);
   }
@@ -170,7 +149,7 @@ export async function getFollowedArtistIds(fallbackIds) {
   const s = await loadState(fallbackIds);
   if (!s.followedIds) {
     // The document predates any follow state (or was created by a getter
-    // that didn't know the Spotify follows) — adopt the fallback and save it.
+    // that didn't know the Spotify follows), adopt the fallback and save it.
     s.followedIds = fallbackIds;
     await persist();
   }
