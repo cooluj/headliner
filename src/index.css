@@ -54,7 +54,10 @@ h1, h2, h3 { margin: 0; }
 }
 .nav-link:hover { color: var(--text); }
 .nav-link.active { background: var(--surface-2); color: var(--text); }
-.nav-saved { color: var(--accent-2); font-weight: 600; font-size: 14px; }
+.nav-saved { color: var(--accent-2); font-weight: 600; font-size: 14px; background: none; border: none; cursor: pointer; padding: 6px 4px; }
+.nav-saved:hover { text-decoration: underline; }
+.show-more-row { text-align: center; margin: 22px 0 6px; }
+a.release-row { text-decoration: none; color: inherit; }
 .nav-actions { margin-left: auto; display: flex; align-items: center; gap: 18px; }
 .btn-spotify { background: #1db954; border-color: #1db954; color: #04150a; font-weight: 700; }
 .btn-spotify:hover { background: #1ed760; border-color: #1ed760; }
