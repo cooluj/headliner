@@ -1,30 +1,42 @@
+import { useState } from 'react';
 import { format } from 'date-fns';
 
 // Reusable concert card used in the feed, discover view, artist page,
-// and saved/history lists. Visual identity comes from the artist's color
-// (a stand-in for artist artwork until the Spotify API supplies images).
+// and saved/history lists. The header is the artist photo when there
+// is one (SeatGeek performer image, else the matched Spotify artist
+// photo). No photo, or a photo that fails to load, falls back to the
+// artist color gradient with initials.
 export default function ConcertCard({ concert, artist, isSaved, onToggleSave, onOpen }) {
   // Parse at midday so the displayed day never shifts with timezone.
   const safeDate = new Date(`${concert.date}T12:00:00`);
   const name = concert.artistName || artist.name;
+  const image = concert.image || artist.image || null;
+  // Remember which src broke so a new card image still gets a chance.
+  const [brokenSrc, setBrokenSrc] = useState(null);
+  const showImage = image && image !== brokenSrc;
 
   return (
     <article className="concert-card">
       <button
         className="card-art"
         style={
-          concert.image
-            ? {
-                backgroundImage: `linear-gradient(rgba(10,10,16,0.25), rgba(10,10,16,0.55)), url(${concert.image})`,
-                backgroundSize: 'cover',
-                backgroundPosition: 'center',
-              }
+          showImage
+            ? undefined
             : { background: `linear-gradient(135deg, ${concert.color || artist.color}, #14141c)` }
         }
         onClick={() => onOpen(concert.id)}
         aria-label={`Details for ${name}`}
       >
-        <span className="card-art-initials">{initials(name)}</span>
+        {showImage && (
+          <img
+            className="card-art-img"
+            src={image}
+            alt=""
+            loading="lazy"
+            onError={() => setBrokenSrc(image)}
+          />
+        )}
+        {!showImage && <span className="card-art-initials">{initials(name)}</span>}
         <span className="card-art-date">
           {format(safeDate, 'MMM d')}
         </span>
