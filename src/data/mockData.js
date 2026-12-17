@@ -40,17 +40,6 @@ export const concerts = [
   { id: 'c12', artistId: 'mitski',             date: '2027-02-27', time: '8:00 PM',  venue: 'Paramount Theatre',    city: 'Seattle', price: 55,  tag: null, ticketUrl: null },
 ];
 
-// Past shows, used to seed the demo user's concert history (History view).
-export const pastConcerts = [
-  { id: 'p1', artistId: 'japanese-breakfast', date: '2026-10-03', time: '8:00 PM', venue: 'The Showbox',       city: 'Seattle', price: 42, tag: null, ticketUrl: null },
-  { id: 'p2', artistId: 'bon-iver',           date: '2026-11-14', time: '8:00 PM', venue: 'Paramount Theatre', city: 'Seattle', price: 70, tag: null, ticketUrl: null },
-];
-
-export const seedLoggedShows = [
-  { concertId: 'p1', rating: 5, note: '', loggedAt: '2026-10-04' },
-  { concertId: 'p2', rating: 4, note: '', loggedAt: '2026-11-15' },
-];
-
 export const releases = [
   { id: 'r1', artistId: 'tame-impala',        type: 'Album',  title: 'Currents B-Sides & Remixes Vol. 2', date: '2026-11-20', note: '' },
   { id: 'r2', artistId: 'fred-again',         type: 'EP',     title: 'USB: Seattle Sessions',              date: '2026-12-01', note: '' },
