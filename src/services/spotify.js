@@ -126,27 +126,45 @@ function loadSpotifyArtists() {
   if (!artistsLoadPromise) {
     artistsLoadPromise = (async () => {
       try {
-        const followedData = await spotifyFetch(
-          `${API_BASE}/me/following?type=artist&limit=50`
-        );
-        if (!followedData) return null;
-        const followedItems =
-          (followedData.artists && followedData.artists.items) || [];
-        if (followedItems.length > 0) {
-          return {
-            artists: followedItems.map(mapArtist),
-            followedIds: followedItems.map((a) => a.id),
-          };
+        // Every followed artist, not just the first page. Spotify
+        // returns 50 at a time with a cursor. Stopping at page one
+        // meant artists followed earlier (Fisher, for one) never
+        // reached the feed at all.
+        const followedItems = [];
+        let after = null;
+        for (let page = 0; page < 6; page += 1) {
+          const url =
+            `${API_BASE}/me/following?type=artist&limit=50` +
+            (after ? `&after=${encodeURIComponent(after)}` : '');
+          const data = await spotifyFetch(url);
+          if (!data) return null;
+          const items = (data.artists && data.artists.items) || [];
+          followedItems.push(...items);
+          after = data.artists?.cursors?.after || null;
+          if (!after || items.length === 0) break;
         }
-        // Follows nobody, fall back to their top artists so the app still
-        // personalizes. None of them count as "followed".
-        const topData = await spotifyFetch(
-          `${API_BASE}/me/top/artists?limit=20&time_range=medium_term`
-        );
-        if (!topData) return null;
+        // Top artists too. Listening to someone a lot without
+        // following them should still put their shows in the feed.
+        let topItems = [];
+        try {
+          const topData = await spotifyFetch(
+            `${API_BASE}/me/top/artists?limit=50&time_range=medium_term`
+          );
+          topItems = (topData && topData.items) || [];
+        } catch {
+          // Top list is a bonus, followed list still works without it.
+        }
+        const byId = new Map();
+        for (const a of [...followedItems, ...topItems]) {
+          if (a && a.id && !byId.has(a.id)) byId.set(a.id, a);
+        }
+        const artists = [...byId.values()].map(mapArtist);
+        if (artists.length === 0) return null;
         return {
-          artists: (topData.items || []).map(mapArtist),
-          followedIds: [],
+          artists,
+          // Feed list: followed plus top. The follow buttons in the
+          // app edit this list for the session.
+          followedIds: artists.map((a) => a.id),
         };
       } catch (err) {
         console.warn('Headliner: Spotify artist load failed, using mock data.', err);
@@ -164,9 +182,8 @@ export async function getArtists() {
   return loaded ? loaded.artists : mockArtists;
 }
 
-// Which of those artists the user follows. While connected this is the
-// real followed list from the API (empty when the top-artists fallback
-// supplied the artists); otherwise the demo follows.
+// The feed list: followed artists plus top artists while connected,
+// otherwise the demo follows.
 export async function getFollowedArtistIds() {
   const loaded = await loadSpotifyArtists();
   return loaded ? loaded.followedIds : defaultFollowedArtistIds;
@@ -182,17 +199,21 @@ export function getMockArtistCatalog() {
 
 // --- New releases ------------------------------------------------------------------
 
-// Connected: Spotify's current new releases (global list, not filtered to
-// followed artists, the endpoint is already a curated discovery list).
-// Not connected / API failure: the mock releases from followed artists,
-// exactly as the Week 1 build behaved.
+// Connected: new releases from my artists first. Spotify's endpoint
+// is a global list, so filter it down; if none of mine released
+// anything, show the global list and each row links to Spotify.
+// Not connected / API failure: mock releases from followed artists.
 export async function getNewReleases(followedIds) {
   try {
     const data = await spotifyFetch(
-      `${API_BASE}/browse/new-releases?limit=20&country=US`
+      `${API_BASE}/browse/new-releases?limit=50&country=US`
     );
     const items = (data && data.albums && data.albums.items) || [];
-    if (items.length > 0) return items.map(mapRelease);
+    if (items.length > 0) {
+      const releases = items.map(mapRelease);
+      const mine = releases.filter((r) => followedIds.includes(r.artistId));
+      return mine.length > 0 ? mine : releases.slice(0, 12);
+    }
   } catch (err) {
     console.warn('Headliner: Spotify new releases failed, using mock data.', err);
   }
